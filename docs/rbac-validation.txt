@@ -1,0 +1,20 @@
+$ kubectl get deployment todoapp -n todoapp -o jsonpath='{.spec.template.spec.serviceAccountName}{"\n"}'
+secrets-reader
+
+# curl executes inside the Deployment application container.
+# It uses the mounted ServiceAccount token and CA; only names are printed.
+$ kubectl exec -i -n todoapp deployment/todoapp -c todoapp -- sh < docs/list-secrets.sh
+HTTP status: 200
+kind: SecretList
+secrets: app-secret
+
+$ kubectl auth can-i list secrets -n todoapp --as=system:serviceaccount:todoapp:secrets-reader
+yes
+$ kubectl auth can-i get secrets -n todoapp --as=system:serviceaccount:todoapp:secrets-reader
+no
+$ kubectl auth can-i create secrets -n todoapp --as=system:serviceaccount:todoapp:secrets-reader
+no
+$ kubectl auth can-i list pods -n todoapp --as=system:serviceaccount:todoapp:secrets-reader
+no
+$ kubectl auth can-i list secrets -n mysql --as=system:serviceaccount:todoapp:secrets-reader
+no
