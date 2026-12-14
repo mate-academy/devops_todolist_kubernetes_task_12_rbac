@@ -69,10 +69,7 @@ Expected: `secrets-reader`
 
 Exec into the todoapp pod and list secrets using the Kubernetes API:
 ```bash
-kubectl exec -it -n todoapp deployment/todoapp -- curl -s \
-  --cacert /var/run/secrets/kubernetes.io/serviceaccount/ca.crt \
-  -H "Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)" \
-  https://kubernetes.default.svc/api/v1/namespaces/todoapp/secrets
+kubectl exec -it -n todoapp deployment/todoapp -- sh -c 'curl -s --cacert /var/run/secrets/kubernetes.io/serviceaccount/ca.crt -H "Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)" https://kubernetes.default.svc/api/v1/namespaces/todoapp/secrets'
 ```
 
 Expected: JSON response with list of secrets in `todoapp` namespace.
