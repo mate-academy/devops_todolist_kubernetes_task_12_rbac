@@ -67,6 +67,11 @@ Expected: `secrets-reader`
 
 ## Validate Secrets Access from Pod
 
+Wait for the todoapp Deployment to be ready:
+```bash
+kubectl rollout status deployment/todoapp -n todoapp --timeout=120s
+```
+
 Exec into the todoapp pod and list secrets using the Kubernetes API:
 ```bash
 kubectl exec -it -n todoapp deployment/todoapp -- sh -c 'curl -s --cacert /var/run/secrets/kubernetes.io/serviceaccount/ca.crt -H "Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)" https://kubernetes.default.svc/api/v1/namespaces/todoapp/secrets'
