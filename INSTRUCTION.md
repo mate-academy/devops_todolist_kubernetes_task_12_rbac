@@ -15,6 +15,36 @@ It creates the kind cluster `todoapp` from `cluster.yml`, installs the ingress c
 
 The Deployment `todoapp` uses the ServiceAccount through `serviceAccountName: secrets-reader`.
 
+## Application setup from source
+In the cluster the application runs from a Docker image (see `src/Dockerfile`). To run it outside Kubernetes, Python 3.8 or higher is required. Run the commands from the `src` directory:
+
+1. Install the dependencies:
+   ```bash
+   cd src
+   pip install -r requirements.txt
+   ```
+2. The settings read the secret key and the database connection from environment variables, the same ones the Deployment sets from the Secret `app-secret` (the values are in `.infrastructure/app/secret.yml`). Export them (Linux, macOS, WSL, Git Bash):
+   ```bash
+   export SECRET_KEY=<value of SECRET_KEY>
+   export DB_NAME=<value of DB_NAME>
+   export DB_USER=<value of DB_USER>
+   export DB_PASSWORD=<value of DB_PASSWORD>
+   export DB_HOST=127.0.0.1
+   ```
+   The database is the MySQL pod of the cluster. Make it reachable from the host in a separate terminal and keep that terminal open:
+   ```bash
+   kubectl port-forward -n mysql pod/mysql-0 3306:3306
+   ```
+3. Create the database schema:
+   ```bash
+   python manage.py migrate
+   ```
+4. Start the server:
+   ```bash
+   python manage.py runserver
+   ```
+   The application is available at http://localhost:8000 and the API at http://localhost:8000/api/.
+
 ## How to validate
 1. RBAC objects exist:
    ```bash
@@ -46,7 +76,7 @@ The Deployment `todoapp` uses the ServiceAccount through `serviceAccountName: se
 5. The permissions are limited: listing pods must be forbidden (remove the `grep` part of the command above and use `/pods` instead of `/secrets`).
    Expected: a JSON with `"status": "Failure"`, `"reason": "Forbidden"` and `"code": 403`.
 
-The screenshot of the output of step 4 is attached to the Pull Request.
+The screenshots of the output of step 4 and step 5 are attached to the Pull Request.
 
 ## Cleanup
 ```bash
