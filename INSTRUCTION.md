@@ -36,3 +36,7 @@ curl --cacert ${CACERT} --header "Authorization: Bearer ${TOKEN}" -X GET ${APISE
 ```
 
 Очікуваний результат: API Server повертає відповідь із `"kind": "SecretList"`, а в списку є секрет `app-secret`. Помилки `403 Forbidden` немає.
+
+Deployment використовує ServiceAccount `secrets-reader`: поле `serviceAccountName` у `.infrastructure/app/deployment.yml`.
+
+![Список секретів](secrets-list.png)
