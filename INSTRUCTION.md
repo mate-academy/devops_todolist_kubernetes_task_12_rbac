@@ -1,0 +1,38 @@
+## 1. Створити кластер
+
+```bash
+kind create cluster --config cluster.yml
+```
+
+## 2. Застосувати маніфести
+```bash
+bash bootstrap.sh
+```
+
+## 3. Перевірити поди
+
+```bash
+kubectl get pods -n todoapp  
+```
+
+Очікуваний результат: усі поди `todoapp` мають статус `Running` і `1/1` у колонці `READY`.
+
+## 4. Отримати список секретів із пода
+
+Зайти в под (замість `<pod-name>` вставити ім'я пода з кроку 3):
+
+```bash
+kubectl exec -it <pod-name> -n todoapp  -- sh
+```
+
+Усередині пода створити змінні та виконати запит:
+
+```bash
+APISERVER=https://kubernetes.default.svc
+SERVICEACCOUNT=/var/run/secrets/kubernetes.io/serviceaccount
+TOKEN=$(cat ${SERVICEACCOUNT}/token)
+CACERT=${SERVICEACCOUNT}/ca.crt
+curl --cacert ${CACERT} --header "Authorization: Bearer ${TOKEN}" -X GET ${APISERVER}/api/v1/namespaces/todoapp/secrets
+```
+
+Очікуваний результат: API Server повертає відповідь із `"kind": "SecretList"`, а в списку є секрет `app-secret`. Помилки `403 Forbidden` немає.
