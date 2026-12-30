@@ -19,10 +19,18 @@ kubectl get pods -n todoapp
 
 ## 4. Отримати список секретів із пода
 
-Зайти в под (замість `<pod-name>` вставити ім'я пода з кроку 3):
+Перевірити, що Deployment використовує ServiceAccount `secrets-reader`:
 
 ```bash
-kubectl exec -it <pod-name> -n todoapp  -- sh
+kubectl get deployment todoapp -n todoapp -o jsonpath='{.spec.template.spec.serviceAccountName}'
+```
+
+Очікуваний результат: `secrets-reader`.
+
+Зайти в под, створений цим Deployment:
+
+```bash
+kubectl exec -it deploy/todoapp -n todoapp -- sh
 ```
 
 Усередині пода створити змінні та виконати запит:
